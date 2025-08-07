@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Validation</title>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgb(0,0,0);
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Validation</h1>
+
+    <div>
+        <p>Timer Countdown: <span id="timer">0</span>s</p>
+        <p>Current Pressure: <span id="currentPressure">0.0</span> psi</p>
+        <p>Set Pressure: <span id="setPressure">0.0</span> psi</p>
+    </div>
+
+    <div>
+        <form th:action="@{/validation/start}" method="post" style="display: inline;">
+            <button type="submit" id="startButton">Start</button>
+        </form>
+        <form th:action="@{/validation/stop}" method="post" style="display: inline;">
+            <button type="submit" id="stopButton">Stop</button>
+        </form>
+        <form th:action="@{/validation/reset}" method="post" style="display: inline;">
+            <button type="submit" id="resetButton">Reset</button>
+        </form>
+    </div>
+
+    <div th:if="${isAdmin}" style="margin-top: 20px;">
+        <a href="/admin/configuration">Go to Configuration Page</a>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- The Modal -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Validation Result</h2>
+            <p id="resultText"></p>
+            <a href="/validation/report" download="validation-report.pdf">
+                <button>Print</button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const timerEl = document.getElementById('timer');
+        const currentPressureEl = document.getElementById('currentPressure');
+        const setPressureEl = document.getElementById('setPressure');
+        const startButton = document.getElementById('startButton');
+        const stopButton = document.getElementById('stopButton');
+        const resetButton = document.getElementById('resetButton');
+        const modal = document.getElementById('resultModal');
+        const resultText = document.getElementById('resultText');
+        const closeBtn = document.getElementsByClassName("close")[0];
+
+        let previousState = null;
+
+        function updateStatus() {
+            fetch('/validation/status')
+                .then(response => response.json())
+                .then(data => {
+                    timerEl.textContent = data.timer;
+                    currentPressureEl.textContent = data.currentPressure.toFixed(2);
+                    setPressureEl.textContent = data.setPressure.toFixed(2);
+
+                    const state = data.state;
+                    if (state !== previousState) {
+                        updateButtonStates(state);
+                        if (state === 'FINISHED') {
+                            resultText.textContent = 'Validation ' + data.result;
+                            modal.style.display = 'block';
+                        }
+                        previousState = state;
+                    }
+                });
+        }
+
+        function updateButtonStates(state) {
+            startButton.disabled = state === 'RUNNING';
+            stopButton.disabled = state !== 'RUNNING';
+            resetButton.disabled = state === 'RUNNING';
+        }
+
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        setInterval(updateStatus, 1000);
+        updateStatus(); // Initial call
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Configuration</title>
+</head>
+<body>
+    <h1>Configuration</h1>
+    <div th:if="${message}" th:text="${message}" style="color: green;">
+        Success message
+    </div>
+    <form th:action="@{/admin/configuration/submit}" th:object="${configuration}" method="post">
+        <div>
+            <label for="timer">Timer (seconds):</label>
+            <input type="number" id="timer" th:field="*{timer}" required />
+        </div>
+        <div>
+            <label for="pressure">Pressure (psi):</label>
+            <input type="number" step="0.1" id="pressure" th:field="*{pressure}" required />
+        </div>
+        <div>
+            <label for="tolerance">Tolerance (psi):</label>
+            <input type="number" step="0.1" id="tolerance" th:field="*{tolerance}" required />
+        </div>
+        <div>
+            <button type="submit">Submit</button>
+        </div>
+    </form>
+    <form th:action="@{/admin/configuration/reset}" method="post" style="margin-top: 10px;">
+        <button type="submit">Reset</button>
+    </form>
+    <div style="margin-top: 20px;">
+        <a href="/validation">Go to Validation Page</a>
+    </div>
+</body>
+</html>
